@@ -1,3 +1,4 @@
+from apps.library.models import Author, Book
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
@@ -41,3 +42,51 @@ class RegisterSerializer(serializers.ModelSerializer):
         password = validated_data.pop("password")
         user = User.objects.create_user(password=password, **validated_data)
         return user
+
+
+class AuthorSerializer(serializers.ModelSerializer):
+    """Сериализатор для CRUD авторов."""
+
+    class Meta:
+        model = Author
+        fields = (
+            "id",
+            "first_name",
+            "last_name",
+            "birth_year",
+            "biography",
+        )
+        read_only_fields = ("id",)
+
+
+class BookSerializer(serializers.ModelSerializer):
+    """Сериализатор для CRUD книг.
+
+    Запись M2M authors — по id авторов (PrimaryKeyRelatedField),
+    чтение — вложенными объектами (authors_display).
+    available_copies и id только для чтения: логика выдачи/возврата — Этап 5.
+    """
+
+    authors = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=Author.objects.all(),
+    )
+    authors_display = AuthorSerializer(
+        source="authors",
+        many=True,
+        read_only=True,
+    )
+
+    class Meta:
+        model = Book
+        fields = (
+            "id",
+            "title",
+            "authors",
+            "authors_display",
+            "genre",
+            "year",
+            "isbn",
+            "available_copies",
+        )
+        read_only_fields = ("id", "available_copies")
