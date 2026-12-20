@@ -38,6 +38,12 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # DRF и вспомогательные пакеты
+    "rest_framework",
+    "django_filters",
+    "drf_spectacular",
+    # Локальные приложения
+    "apps.library",
 ]
 
 MIDDLEWARE = [
@@ -100,6 +106,25 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
+# Django REST Framework
+REST_FRAMEWORK = {
+    "DEFAULT_FILTER_BACKENDS": [
+        "django_filters.rest_framework.DjangoFilterBackend",
+        "rest_framework.filters.SearchFilter",
+        "rest_framework.filters.OrderingFilter",
+    ],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+# drf-spectacular (заготовка под OpenAPI)
+SPECTACULAR_SETTINGS = {
+    "TITLE": "DF1 Library API",
+    "DESCRIPTION": "REST API для управления библиотекой: авторы, книги, пользователи, выдача.",
+    "VERSION": "0.1.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+}
+
+
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
@@ -126,3 +151,5 @@ MAILERS = {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
 }
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
