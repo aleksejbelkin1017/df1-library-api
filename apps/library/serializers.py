@@ -1,3 +1,4 @@
+from apps.library.models import Author
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
@@ -41,3 +42,18 @@ class RegisterSerializer(serializers.ModelSerializer):
         password = validated_data.pop("password")
         user = User.objects.create_user(password=password, **validated_data)
         return user
+
+
+class AuthorSerializer(serializers.ModelSerializer):
+    """Сериализатор для CRUD авторов."""
+
+    class Meta:
+        model = Author
+        fields = (
+            "id",
+            "first_name",
+            "last_name",
+            "birth_year",
+            "biography",
+        )
+        read_only_fields = ("id",)
