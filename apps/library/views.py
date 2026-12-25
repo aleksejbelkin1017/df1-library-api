@@ -1,3 +1,8 @@
+from django.db import transaction
+from django.utils import timezone
+from rest_framework.decorators import action
+from rest_framework.response import Response
+
 from rest_framework import viewsets
 
 from .models import Author, Book, Loan
@@ -96,3 +101,20 @@ class LoanViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+
+    @action(detail=True, methods=["post"], url_path="return")
+    def return_book(self, request, pk=None):
+        """Возврат книги: атомарно увеличивает available_copies."""
+        loan = self.get_object()
+        if loan.returned_at is not None:
+            return Response(
+                {"detail": "Книга уже возвращена."},
+                status=400,
+            )
+        with transaction.atomic():
+            book = Book.objects.select_for_update().get(pk=loan.book_id)
+            loan.returned_at = timezone.now().date()
+            loan.save(update_fields=("returned_at",))
+            book.available_copies += 1
+            book.save(update_fields=("available_copies",))
+        return Response(self.get_serializer(loan).data)
