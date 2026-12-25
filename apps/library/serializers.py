@@ -1,7 +1,8 @@
-from apps.library.models import Author, Book, Loan
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from rest_framework import serializers
+
+from apps.library.models import Author, Book, Loan
 
 User = get_user_model()
 
@@ -125,9 +126,7 @@ class LoanSerializer(serializers.ModelSerializer):
         with transaction.atomic():
             locked_book = Book.objects.select_for_update().get(pk=book.pk)
             if locked_book.available_copies <= 0:
-                raise serializers.ValidationError(
-                    {"book": "Нет доступных экземпляров книги для выдачи."}
-                )
+                raise serializers.ValidationError({"book": "Нет доступных экземпляров книги для выдачи."})
             locked_book.available_copies -= 1
             locked_book.save(update_fields=("available_copies",))
             return Loan.objects.create(book=locked_book, **validated_data)
