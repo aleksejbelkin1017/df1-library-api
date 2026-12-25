@@ -1,9 +1,10 @@
+from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.utils import timezone
+from rest_framework import generics, viewsets
 from rest_framework.decorators import action
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
-
-from rest_framework import viewsets
 
 from .models import Author, Book, Loan
 from .permissions import IsAdminOrReadOnly
@@ -14,9 +15,6 @@ from .serializers import (
     RegisterSerializer,
     UserSerializer,
 )
-from django.contrib.auth import get_user_model
-from rest_framework import generics
-from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated, IsAuthenticatedOrReadOnly
 
 User = get_user_model()
 
