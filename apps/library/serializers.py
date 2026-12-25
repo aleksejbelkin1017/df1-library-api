@@ -1,4 +1,4 @@
-from apps.library.models import Author, Book
+from apps.library.models import Author, Book, Loan
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
@@ -90,3 +90,30 @@ class BookSerializer(serializers.ModelSerializer):
             "available_copies",
         )
         read_only_fields = ("id", "available_copies")
+
+
+class LoanSerializer(serializers.ModelSerializer):
+    """Сериализатор для выдачи и возврата книг.
+
+    book — по id (PrimaryKeyRelatedField), book_title — только чтение,
+    подтягивается из book.title через source. Поля user/issued_at/
+    returned_at/is_returned выставляются логикой (perform_create и
+    action return_book), поэтому только для чтения.
+    """
+
+    book = serializers.PrimaryKeyRelatedField(queryset=Book.objects.all())
+    book_title = serializers.CharField(source="book.title", read_only=True)
+    is_returned = serializers.BooleanField(read_only=True)
+
+    class Meta:
+        model = Loan
+        fields = (
+            "id",
+            "book",
+            "book_title",
+            "user",
+            "issued_at",
+            "returned_at",
+            "is_returned",
+        )
+        read_only_fields = ("user", "issued_at", "returned_at", "is_returned")
