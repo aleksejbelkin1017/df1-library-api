@@ -5,6 +5,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from .views import (
     AuthorViewSet,
     BookViewSet,
+    LoanViewSet,
     MeView,
     RegisterView,
     UserListView,
@@ -13,6 +14,7 @@ from .views import (
 router = DefaultRouter()
 router.register(r"authors", AuthorViewSet, basename="author")
 router.register(r"books", BookViewSet, basename="book")
+router.register(r"loans", LoanViewSet, basename="loan")
 
 urlpatterns = [
     path("auth/register/", RegisterView.as_view(), name="register"),

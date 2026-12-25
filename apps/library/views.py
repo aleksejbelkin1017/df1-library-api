@@ -1,18 +1,17 @@
 from rest_framework import viewsets
 
-from .models import Author, Book
+from .models import Author, Book, Loan
 from .permissions import IsAdminOrReadOnly
 from .serializers import (
     AuthorSerializer,
     BookSerializer,
+    LoanSerializer,
     RegisterSerializer,
     UserSerializer,
 )
 from django.contrib.auth import get_user_model
 from rest_framework import generics
-from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
-
-from .serializers import RegisterSerializer, UserSerializer
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated, IsAuthenticatedOrReadOnly
 
 User = get_user_model()
 
@@ -67,3 +66,33 @@ class BookViewSet(viewsets.ModelViewSet):
     filterset_fields = ("genre", "year", "authors")
     search_fields = ("title", "genre", "authors__last_name", "authors__first_name")
     ordering_fields = ("title", "year")
+
+
+class LoanViewSet(viewsets.ModelViewSet):
+    """ViewSet для выдачи и возврата книг.
+
+    Администратор видит все выдачи, обычный пользователь — только свои.
+    Создание: user берётся из request.user (perform_create),
+    issued_at ставится auto_now_add, returned_at выставляется action return_book.
+    Редактирование/удаление — только администратору.
+    """
+
+    queryset = Loan.objects.select_related("book", "user").all()
+    serializer_class = LoanSerializer
+    filterset_fields = ("book", "user", "returned_at")
+    search_fields = ("book__title", "user__username")
+    ordering_fields = ("issued_at", "returned_at")
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        if self.request.user.is_staff:
+            return qs
+        return qs.filter(user=self.request.user)
+
+    def get_permissions(self):
+        if self.action in ("update", "partial_update", "destroy"):
+            return [IsAdminUser()]
+        return [IsAuthenticated()]
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
